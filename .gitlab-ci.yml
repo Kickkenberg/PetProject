@@ -1,0 +1,28 @@
+stages:
+  - build
+  - push
+
+variables:
+  IMAGE_NAME: $CI_REGISTRY_IMAGE
+  IMAGE_TAG: $CI_COMMIT_SHORT_SHA
+
+build:
+  stage: build
+  image: docker:26
+  services:
+    - docker:26-dind
+  script:
+    - docker build -t $IMAGE_NAME:$IMAGE_TAG -f docker/Dockerfile .
+  rules:
+    - if: $CI_COMMIT_BRANCH
+
+push:
+  stage: push
+  image: docker:26
+  services:
+    - docker:26-dind
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker push $IMAGE_NAME:$IMAGE_TAG
+  rules:
+    - if: $CI_COMMIT_BRANCH
