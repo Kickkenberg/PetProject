@@ -1,6 +1,6 @@
 stages:
   - build
-  - push
+  - deploy
 
 variables:
   IMAGE_NAME: $CI_REGISTRY_IMAGE
@@ -9,7 +9,7 @@ variables:
 build:
   stage: build
   image:
-    name: gcr.io/kaniko-project/executor:v1.23.2-debug  
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
     entrypoint: [""]
   script:
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
@@ -18,7 +18,17 @@ build:
         --dockerfile $CI_PROJECT_DIR/docker/Dockerfile
         --destination $IMAGE_NAME:$IMAGE_TAG
         --cache=true
-        --snapshotMode=full
   rules:
     - if: $CI_COMMIT_BRANCH
 
+deploy:
+  stage: deploy
+  image: alpine/helm:3.14.0
+  script:
+    - mkdir -p ~/.kube
+    - echo "$KUBECONFIG_B64" | base64 -d > ~/.kube/config
+    - helm upgrade --install devops-app ./helm/devops-app
+        --set image.repository=$IMAGE_NAME
+        --set image.tag=$IMAGE_TAG
+  rules:
+    - if: $CI_COMMIT_BRANCH

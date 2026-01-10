@@ -1,0 +1,15 @@
+replicaCount: 1
+
+image:
+  repository: devops-app
+  tag: local
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 8080
+
+env:
+  APP_NAME: devops-app
+  APP_PORT: "8080"
