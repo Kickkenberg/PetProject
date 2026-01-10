@@ -23,12 +23,15 @@ build:
 
 deploy:
   stage: deploy
-  image: alpine/helm:3.14.0
+  image:
+    name: alpine/helm:3.14.0
+    entrypoint: [""]
   script:
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_B64" | base64 -d > ~/.kube/config
-    - helm upgrade --install devops-app ./helm/devops-app
-        --set image.repository=$IMAGE_NAME
+    - helm version
+    - helm upgrade --install devops-app ./helm/devops-app \
+        --set image.repository=$IMAGE_NAME \
         --set image.tag=$IMAGE_TAG
   rules:
     - if: $CI_COMMIT_BRANCH
