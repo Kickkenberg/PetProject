@@ -25,7 +25,9 @@ docker compose up --build
 
 
 kind create cluster
+
 kind load docker-image devops-app:local
+
 kubectl apply -f k8s/
 
 
